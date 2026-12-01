@@ -44,13 +44,30 @@ git clone https://github.com/Open-Technology-Foundation/whichx.git
 cd whichx && sudo make install
 ```
 
-Installs to `/usr/local/bin/which` with the man page.
-
-### Custom Prefix
+Installs `/usr/bin/which.whichx` and its man page, then registers both with
+`update-alternatives` as the `which` alternative at priority 50. The debianutils
+`which.debianutils` stays installed at priority 0, so `/usr/bin/which` and
+`man which` switch to this implementation. Because the switch goes through
+alternatives, a `debianutils` upgrade cannot silently overwrite it.
 
 ```bash
-sudo make install PREFIX=/usr/bin
+update-alternatives --display which   # show the registered alternatives
+sudo update-alternatives --config which   # pick one by hand (manual mode)
+sudo update-alternatives --auto which     # return to highest-priority (auto mode)
 ```
+
+If `/usr/bin/which` is a plain file left over from an older direct install and
+is identical to `./which`, `make install` removes it first. If it is any other
+plain file, the install stops with an error.
+
+### Custom Prefix and Priority
+
+```bash
+sudo make install PREFIX=/usr/local PRIORITY=100
+```
+
+With `DESTDIR` set (packaging), only the files are installed;
+`update-alternatives` is not run.
 
 ### Sourceable Use (Recommended for Interactive Shells)
 
@@ -58,7 +75,7 @@ sudo make install PREFIX=/usr/bin
 `fork()`/`exec()` per call. After installing, source the script in your shell:
 
 ```bash
-echo 'source /usr/local/bin/which' >> ~/.bashrc
+echo 'source /usr/bin/which.whichx' >> ~/.bashrc
 ```
 
 Or make it available to all login shells by copying it into `profile.d`:
@@ -79,6 +96,9 @@ terminal emulators start non-login shells, which read `~/.bashrc` instead. If
 ```bash
 sudo make uninstall
 ```
+
+This removes the alternative, so `/usr/bin/which` falls back to
+`which.debianutils`, and then deletes the installed files.
 
 If you enabled sourceable use, also remove the `source` line from `~/.bashrc`
 or delete `/etc/profile.d/which.sh`.

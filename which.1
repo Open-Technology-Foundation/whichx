@@ -178,7 +178,7 @@ A shell function skips all of this, running in ~0.13ms (in-process).
 .RS
 .nf
 # Option 1: Add to ~/.bashrc
-source /usr/local/bin/which
+source /usr/bin/which.whichx
 
 # Option 2: System-wide via profile.d
 sudo cp which /etc/profile.d/which.sh
@@ -322,8 +322,15 @@ Colon-separated list of directories to search for executables.
 Empty elements are treated as the current directory per POSIX.
 .SH FILES
 .TP
-.I /usr/local/bin/which
+.I /usr/bin/which.whichx
 Default installation location.
+.TP
+.I /usr/bin/which
+Link managed by
+.BR update\-alternatives (1);
+points to
+.I /usr/bin/which.whichx
+when this implementation is the selected alternative.
 .TP
 .I /etc/profile.d/which.sh
 Sourceable installation location (optional).
